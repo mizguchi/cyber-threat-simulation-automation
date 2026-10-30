@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="10">
+  <title>Calendar BAS Operator</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">APT41 TOUGHPROGRESS BAS</p>
+      <h1>Calendar C2 이벤트 현황</h1>
+      <p class="subtitle">REGISTER → COMMAND → RESULT 흐름을 확인하는 로컬 운영자 화면</p>
+    </div>
+    <a class="refresh" href="/operator">새로고침</a>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-heading">
+        <h2>등록된 테스트 에이전트</h2>
+        <span>{{ agents|length }} agents</span>
+      </div>
+      <div class="agent-grid">
+        {% for agent in agents %}
+        <article class="agent-card">
+          <h3>{{ agent.agent_id }}</h3>
+          <dl>
+            <div><dt>호스트</dt><dd>{{ agent.hostname or '-' }}</dd></div>
+            <div><dt>운영체제</dt><dd>{{ agent.os_name or '-' }}</dd></div>
+            <div><dt>사용자</dt><dd>{{ agent.username or '-' }}</dd></div>
+            <div><dt>마지막 등록</dt><dd>{{ agent.last_registered_at }}</dd></div>
+          </dl>
+        </article>
+        {% else %}
+        <p class="empty">아직 등록된 에이전트가 없습니다.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>Calendar 이벤트</h2>
+        <span>{{ events|length }} events</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>시간</th>
+              <th>에이전트</th>
+              <th>이벤트</th>
+              <th>명령</th>
+              <th>상태</th>
+              <th>시뮬레이션 날짜</th>
+              <th>Payload</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in events %}
+            <tr>
+              <td class="mono">{{ event.created_at }}</td>
+              <td>{{ event.agent_id }}</td>
+              <td><span class="event event-{{ event.event_type|lower }}">{{ event.event_type }}</span></td>
+              <td>{{ event.command_type or '-' }}</td>
+              <td><span class="status status-{{ event.status }}">{{ event.status }}</span></td>
+              <td>{{ event.slot_date }}</td>
+              <td><pre>{{ event.payload | tojson(indent=2) }}</pre></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="empty">아직 저장된 이벤트가 없습니다.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="help">
+      <h2>허용된 COMMAND</h2>
+      <div class="command-list">
+        {% for command in allowed_commands %}<code>{{ command }}</code>{% endfor %}
+      </div>
+      <p>명령 등록은 <code>seed_command.py</code> 또는 인증된 <code>POST /api/v1/commands</code> 요청으로 수행합니다.</p>
+    </section>
+  </main>
+</body>
+</html>
