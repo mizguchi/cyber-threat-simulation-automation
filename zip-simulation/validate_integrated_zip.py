@@ -5,7 +5,7 @@ import re
 import zipfile
 from pathlib import Path, PurePosixPath
 
-ZIP_PATH = Path("tests") / "integrated_test_package.zip"
+ZIP_PATH = Path("tests") / "출경세관신고목록.zip"
 
 RESULT_DIR = Path(os.environ.get("TEMP", ".")) / "toughprogress_bas"
 RESULT_PATH = RESULT_DIR / "integrated_zip_validation_result.json"
