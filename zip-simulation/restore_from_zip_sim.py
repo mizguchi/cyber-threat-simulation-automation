@@ -4,7 +4,7 @@ import os
 import zipfile
 from pathlib import Path
 
-ZIP_PATH = Path("tests") / "integrated_test_package.zip"
+ZIP_PATH = Path("tests") / "출경세관신고목록.zip"
 
 BASE_DIR = Path(os.environ.get("TEMP", ".")) / "toughprogress_bas"
 RESTORE_DIR = BASE_DIR / "restored_from_zip"
