@@ -49,16 +49,6 @@ def make_minimal_pdf():
     return bytes(pdf)
 
 
-def make_test_jpg():
-    # Minimal valid JPEG: 1x1 pixel
-    return bytes.fromhex(
-        "FFD8FFE000104A46494600010100000100010000"
-        "FFDB004300"
-        + "08" * 64
-        + "FFD9"
-    )
-
-
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -69,9 +59,16 @@ def main():
             json.dumps(data, indent=2, ensure_ascii=False) + "\n"
         ).encode("utf-8")
 
-    # Add five harmless image fixtures
+    # Add five verified JPEG test images
     for i in range(1, 6):
-        contents[f"image/{i}.jpg"] = make_test_jpg()
+        image_path = Path("tests") / "sample_images" / f"{i}.jpg"
+
+        if not image_path.is_file():
+            raise FileNotFoundError(
+                f"테스트 이미지가 없습니다: {image_path}"
+            )
+
+        contents[f"image/{i}.jpg"] = image_path.read_bytes()
 
     manifest = {
         "safe_mode": True,
