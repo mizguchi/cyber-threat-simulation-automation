@@ -204,7 +204,7 @@ tests/encryption_demo/stage2_config_restored.json
 - Stage2 무결성 검증용 manifest
 - ZIP 전체 무결성 검증용 manifest
 
-통합 ZIP의 SHA-256 검증 대상은 총 13개이다.
+기존 `출경세관신고목록.zip`은 manifest를 포함해 12개 항목이며, package_manifest.json이 검증하는 파일은 11개이다. `출경세관신고목록_최종실습.zip`은 15개 항목이며 검증 대상은 14개이다.
 
 ### 7.3 디코이 PDF 및 LNK 테스트
 
@@ -368,7 +368,7 @@ python validate_integrated_zip.py
 
 ```text
 통합 ZIP 검증 결과: validated
-SHA-256 검증 파일 수: 13
+SHA-256 검증 파일 수: 11
 ```
 
 ### Stage2 복원 검증
@@ -428,7 +428,7 @@ SHA-256 검증 파일 수: 2
 }
 ```
 
-이후 PLUSINJECT 시뮬레이션 모듈이 안전한 설정 파일을 읽어 후속 재현 절차를 수행하는 구조로 확장할 수 있다.
+PLUSINJECT 중지 상태 생성·재개 시뮬레이션은 구현 및 로컬 실행 검증을 완료했다. 최신 실행 방법과 확인 범위는 아래 15절을 따른다.
 
 ## 14. 최종 결과
 
@@ -446,3 +446,120 @@ SHA-256 검증 파일 수: 2
 10. 재실행 및 무결성 검증
 
 **최종 결과: 안전한 ZIP 기반 Stage2 복원 BAS 시뮬레이션 구현 및 검증 성공.**
+
+## 15. PLUSINJECT 중지 상태 생성·재개 시뮬레이션
+
+### 완료 범위
+
+2026-11-04 사용자가 제공한 Windows 실행 로그에서 다음을 확인했다.
+
+- Stage2 DLL 독립 테스트 및 안전한 JSON 복원 성공
+- restore_marker_check.py로 설정 2개의 SHA-256 및 안전 모드 검증 성공
+- 시스템 notepad.exe를 CREATE_SUSPENDED로 생성
+- ResumeThread의 이전 중지 카운트 1 확인 및 재개 성공
+- 이번에 생성한 프로세스의 종료 코드 0 확인
+- process_hollowing_completed.json 저장 및 스크립트 종료 코드 0 확인
+
+실제 코드 주입, 메모리 쓰기, 실행 이미지 교체 및 Process Hollowing은 수행하지 않는다.
+중지 상태 생성·재개라는 제한된 프로세스 생명주기만 재현한다.
+CHEIRON에서 실제 Procedure를 등록하고 실행하는 검증은 아직 완료하지 않았다.
+Calendar 연결 및 TOUGHPROGRESS 내부 복원 단계는 이 모듈에 포함하지 않는다.
+
+### 파일 구성
+
+| 파일 | 역할 |
+|---|---|
+| restore_marker_check.py | 기존 DLL/Stage2 결과, 설정 해시 및 현재 실행의 파일 시각 검증 |
+| plusinject_sim.py | 고정된 시스템 메모장 프로세스의 중지 상태 생성·재개·종료 확인 |
+| run_plusinject_sim.cmd | 새 실행 시작 기록 → Stage2 재실행 → 검증 → PLUSINJECT 실행 |
+
+세 파일은 기존 run_bas_simulation.py와 같은 zip-simulation 폴더에 둔다.
+추가 외부 라이브러리는 필요하지 않으나, 기존 Stage2 테스트에는 cryptography가 필요하다.
+
+### CMD 실행
+
+프로젝트의 zip-simulation 폴더에서 실행한다. Python 최적화 옵션(-O)은 사용하지 않는다.
+기존 Stage2 코드에는 assert 검증이 있으므로 최적화 옵션으로 실행하지 않는다.
+
+```cmd
+python -m pip install cryptography
+run_plusinject_sim.cmd
+echo %ERRORLEVEL%
+type "%TEMP%\toughprogress_bas\process_hollowing_completed.json"
+```
+
+run_plusinject_sim.cmd는 각 단계의 0이 아닌 종료 코드에서 중단한다.
+성공은 0, 실패는 0이 아닌 종료 코드다. Python 스크립트의 결과 쓰기 실패는 3이다.
+
+단계별 실행이 필요하면 다음 순서로 실행한다. 오류가 나면 후속 단계를 실행하지 않는다.
+
+```cmd
+python restore_marker_check.py --begin
+python run_bas_simulation.py
+python restore_marker_check.py
+python plusinject_sim.py --safe-mode
+```
+
+--begin은 실행 시작 시각을 기록하고 이전 검증 성공을 무효화한다.
+이후 Stage2를 재실행해야 한다. 오래된 결과를 승인하는 옵션이 아니다.
+
+### 공통 작업 경로
+
+```text
+%TEMP%\toughprogress_bas\
+├─ scenario_started.json
+├─ dll_loaded.json
+├─ zip_restore_result.json
+├─ payload_restored.json
+├─ restored_from_zip\
+│  ├─ plusinject_sim.json
+│  ├─ toughprogress_config.json
+│  └─ payload_manifest.json
+├─ restore_marker_check.json
+└─ process_hollowing_completed.json
+```
+
+기존 Stage2 결과 일부에는 timestamp가 없어 해당 파일은 파일 수정 시각으로 현재 실행 여부를 검사한다.
+검증 결과의 timestamp_sources에 이 한계를 기록한다.
+manifest 검증은 파일과 로컬 manifest 사이의 일치 여부를 뜻하며 배포자의 신뢰성을 증명하지 않는다.
+
+### 결과 필드 해석
+
+| 필드 | 의미 |
+|---|---|
+| suspended_process_created | CREATE_SUSPENDED 생성 성공 |
+| process_resumed / resume_performed | 생성한 스레드 재개 성공 |
+| suspend_performed | 실행 중인 프로세스를 별도로 중지했는지 여부. 현재 false |
+| process_terminated / process_exited | 직접 생성한 프로세스 핸들의 종료 확인 |
+| cleanup_terminated_child | 제한 시간 후 해당 프로세스를 강제 종료했는지 여부 |
+| normal_exit_observed | 강제 종료 없이 직접 생성한 프로세스 종료가 확인됐는지 여부 |
+| injection_performed / process_hollowing_performed | 항상 false |
+
+메모장이 2초 안에 종료하지 않으면 직접 생성한 프로세스 핸들에 한해 종료를 요청한다.
+강제 종료 코드가 0이어도 normal_exit_observed는 false로 기록한다.
+현대 Windows 메모장은 다른 앱 프로세스에 실행을 위임할 수 있다. 따라서 위 종료 결과는 직접 생성한 PID에 한정되며,
+화면에 보이는 모든 메모장 창이나 관련 프로세스의 종료를 보장하지 않는다. 기존 메모장을 이름으로 일괄 종료하지 않는다.
+
+### CHEIRON 등록 시 사용할 실행 정보
+
+아래는 실행 규약이며 특정 CHEIRON 버전의 가져오기 가능한 템플릿 파일은 아니다.
+
+- 이름: Process Hollowing Simulation
+- 플랫폼/역할: Windows / Victim
+- 실행 폴더: 등록된 Python 모듈이 있는 zip-simulation 폴더
+- 실행 명령: python plusinject_sim.py --safe-mode
+- 선행 조건: Stage2와 Restore Marker Check가 같은 시나리오에서 성공
+- 실행 모듈: plusinject_sim.py (웹사이트 배포 ZIP에 넣지 않음)
+- 분류: T1055.012 관련 제한적 생명주기 시뮬레이션. 실제 hollowing 탐지 성공으로 기록하지 않음
+- 성공 판정: 종료 코드 0, status=completed, safe_mode=true,
+  suspended_process_created=true, process_resumed=true, process_terminated=true,
+  injection_performed=false, process_hollowing_performed=false
+
+### 배포 ZIP 및 LNK 구분
+
+최종 ZIP과 별도 LNK는 PDF 표시 실습용이다. LNK는 DLL이나 Python 실행 체인을 수행하지 않는다.
+최종 ZIP의 LNK 대상은 C:\BAS\toughprogress_bas\decoy.pdf로 고정돼 있다.
+이 위치는 PDF 표시용 배포 경로이며 Python 모듈의 공통 결과 경로인 %TEMP%\toughprogress_bas\와 다르다.
+팀의 CHEIRON ZIP 추출 경로와 함께 쓰려면 경로를 조정해야 하며 전체 체인 통합 완료로 간주하지 않는다.
+image/6.json, image/7.json은 테스트 데이터이며 JPG나 DLL로 이름을 바꾸지 않는다.
+기존 build_integrated_zip.py는 LNK가 없는 기존 ZIP을 만드는 코드다. 최종실습 ZIP을 재생성하는 코드로 간주하지 않는다.
