@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "module": "PHISHING_PAGE_DISPLAY",
+  "page_url": "http://127.0.0.1:8080/index.html",
+  "url_accessible": true,
+  "browser_launch_requested": true,
+  "browser_display_confirmed": false,
+  "email_sent": false,
+  "reproduction_level": "context",
+  "timestamp": "2026-11-05T14:09:00.680916+00:00",
+  "safe_mode": true,
+  "browser_launch_accepted": true
+}
