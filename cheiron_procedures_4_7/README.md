@@ -2,9 +2,9 @@
 
 ## 현재 상태
 
-사용자가 제공한 2026-11-06 실행 결과 및 성공 확인에 따라 Procedure 4~7의 로컬 단독 테스트가 성공했다.
+사용자가 제공한 2026-11-06 실행 결과 및 성공 확인에 따라 Procedure 4-7의 로컬 단독 테스트가 성공했다.
 테스트 경로는 `%TEMP%\toughprogress_bas_localtest\`였다.
-2026-11-06 20:13:02~20:15:39 (한국시간) 사용자 제공 CHEIRON 결과 화면에서 Procedure 1~7 통합 실행을 확인했다. Executed 7, Succeeded 7, Failed 0, Skipped 0, 소요 2분 37초. 이 결과는 사용자 PC BOOK-7NKGUEJ6M0의 해당 실행 환경에 한정된다. 다른 Agent에서는 실행 모듈 배치, Python 및 서버 연결을 다시 확인해야 한다. 탐지 성공이나 실제 Process Hollowing 수행을 뜻하지 않는다.
+2026-11-06 20:13:02–20:15:39 (한국시간) 사용자 제공 CHEIRON 결과 화면에서 Procedure 1-7 통합 실행을 확인했다. Executed 7, Succeeded 7, Failed 0, Skipped 0, 소요 2분 37초. 이 결과는 사용자 PC BOOK-7NKGUEJ6M0의 해당 실행 환경에 한정된다. 다른 Agent에서는 실행 모듈 배치, Python 및 서버 연결을 다시 확인해야 한다. 탐지 성공이나 실제 Process Hollowing 수행을 뜻하지 않는다.
 실제 악성코드 주입, 메모리 쓰기, 실행 이미지 교체, 셸 명령 전달은 수행하지 않는다.
 
 ## 파일과 배치
