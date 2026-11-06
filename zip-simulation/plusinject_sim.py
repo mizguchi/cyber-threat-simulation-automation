@@ -142,14 +142,20 @@ def write_marker(path, result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     base = Path(os.environ.get("TEMP", ".")) / "toughprogress_bas"
-    parser.add_argument("--input", type=Path, default=base / "payload_restored.json")
-    parser.add_argument("--output", type=Path,
-                        default=base / "process_hollowing_completed.json")
+    parser.add_argument("--base", type=Path, default=base)
+    parser.add_argument("--local-test", action="store_true")
+    parser.add_argument("--input", type=Path)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--safe-mode", action="store_true",
                         help="Required explicit opt-in to the benign simulation")
-    parser.add_argument("--restore-check", type=Path, default=base / "restore_marker_check.json")
-    parser.add_argument("--config", type=Path, default=base / "restored_from_zip" / "plusinject_sim.json")
+    parser.add_argument("--restore-check", type=Path)
+    parser.add_argument("--config", type=Path)
     args = parser.parse_args()
+    base = args.base.resolve()
+    args.input = args.input or base / "payload_restored.json"
+    args.output = args.output or base / "process_hollowing_completed.json"
+    args.restore_check = args.restore_check or base / "restore_marker_check.json"
+    args.config = args.config or base / "restored_from_zip" / "plusinject_sim.json"
     source, destination = args.input.resolve(), args.output.resolve()
     # Never overwrite the input, even on failure.
     if destination in (source, args.restore_check.resolve(), args.config.resolve()):
@@ -157,6 +163,8 @@ def main():
         return 2
     result = {
         "status": "failed",
+        "test_fixture": args.local_test,
+        "cheiron_integration_verified": False,
         "module": "PLUSINJECT_SIMULATION",
         "simulation_only": True,
         "safe_mode": False,
@@ -186,12 +194,18 @@ def main():
         write_marker(destination, result)
         if not args.safe_mode:
             raise ValueError("Explicit --safe-mode is required")
+        if args.local_test and base.name != "toughprogress_bas_localtest":
+            raise ValueError("Local tests require the isolated local-test folder")
         result["failure_stage"] = "input_validation"
         payload = read_object(source)
         require(payload, {"status": "restored", "safe_mode": True,
                           "module": "ZIP_STAGE2_RESTORE_SIMULATION",
                           "next_module": "PLUSINJECT_SIMULATION"}, "payload")
-        require(read_object(args.restore_check), {
+        restore_check = read_object(args.restore_check)
+        for label, value in (("payload", payload), ("restore check", restore_check)):
+            if bool(value.get("test_fixture")) != args.local_test:
+                raise ValueError(f"Local-test flag does not match {label}")
+        require(restore_check, {
             "status": "success", "module": "RESTORE_MARKER_CHECK",
             "safe_mode": True, "ready_for_next_procedure": True}, "restore check")
         require(read_object(args.config), {

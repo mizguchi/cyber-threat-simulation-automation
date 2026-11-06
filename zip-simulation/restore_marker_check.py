@@ -15,6 +15,7 @@ def main():
                         default=Path(os.environ.get('TEMP', '.')) / 'toughprogress_bas')
     parser.add_argument('--begin', action='store_true',
                         help='Record the start of a new local simulation, before rerunning Stage2')
+    parser.add_argument('--local-test', action='store_true')
     args = parser.parse_args()
     base = args.base.resolve()
     base.mkdir(parents=True, exist_ok=True)
@@ -23,9 +24,12 @@ def main():
     now = datetime.now(timezone.utc).isoformat()
     result = {'status': 'failed', 'module': 'RESTORE_MARKER_CHECK',
               'safe_mode': True, 'ready_for_next_procedure': False,
-              'hashes_verified': 0, 'timestamp': now}
+              'hashes_verified': 0, 'timestamp': now,
+              'test_fixture': args.local_test, 'cheiron_integration_verified': False}
     try:
         write_marker(output, result)
+        if args.local_test and base.name != 'toughprogress_bas_localtest':
+            raise ValueError('Local tests require the isolated local-test folder')
         if args.begin:
             write_marker(start_file, {'started_at_utc': now})
             print('Simulation start recorded. Rerun Stage2, then run this checker without --begin.')
@@ -50,6 +54,8 @@ def main():
             path = base / name
             value = read_object(path)
             require(value, fields, name)
+            if bool(value.get('test_fixture')) != args.local_test:
+                raise ValueError(f'Local-test flag does not match {name}')
             paths.append(path)
             if 'timestamp' in value:
                 stamp = datetime.fromisoformat(value['timestamp'])
