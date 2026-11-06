@@ -10,9 +10,9 @@
 ## 파일과 배치
 
 `deploy.cmd`는 Python 파일 4개와 기존 테스트 DLL/Runner를 Agent 계정의
-`%TEMP%\toughprogress_bas\`에 복사한다. 기존 Procedure 1~3 파일은 수정하지 않는다.
+`%TEMP%\toughprogress_bas\`에 복사한다. 기존 Procedure 1-3 파일은 수정하지 않는다.
 PS1 파일은 CHEIRON Main에 붙여 넣을 실행 코드이며 자동 가져오기 템플릿이 아니다.
-이름, Tactic, Technique 및 Stage 배정은 CHEIRON 화면에서 등록한다. Procedure 4 Main은 py -3, 최종 성공한 5~7 Main은 py -3.12 -u를 사용한다.
+이름, Tactic, Technique 및 Stage 배정은 CHEIRON 화면에서 등록한다. Procedure 4 Main은 py -3, 최종 성공한 5-7 Main은 py -3.12 -u를 사용한다.
 
 Python 3.12와 Python Launcher(`py`)를 동일한 Windows Agent 계정에서 사용할 수 있어야 한다.
 이 묶음의 Python 코드에는 외부 라이브러리가 필요하지 않다. DLL Runner에는 Windows .NET 실행 환경이 필요하다.
