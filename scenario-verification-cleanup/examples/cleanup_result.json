@@ -1,0 +1,40 @@
+﻿{
+    "status":  "success",
+    "module":  "SCENARIO_CLEANUP",
+    "timestamp":  "2026-11-08T18:01:14.290104+00:00",
+    "safe_mode":  true,
+    "removed_files":  0,
+    "removed_directories":  0,
+    "terminated_test_processes":  0,
+    "preserved_files":  [
+                            "scenario_result.json",
+                            "cleanup_result.json"
+                        ],
+    "errors":  [
+
+               ],
+    "skipped":  [
+                    "dry-run directory: %TEMP%\\toughprogress_bas\\download",
+                    "dry-run directory: %TEMP%\\toughprogress_bas\\extracted",
+                    "dry-run directory: %TEMP%\\toughprogress_bas\\restored_from_zip",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\infrastructure_check.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\phishing_page_display.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\zip_download_result.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\zip_extract_result.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\dll_loaded.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\payload_restored.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\process_hollowing_completed.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\host_info.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\register_result.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\command_seed_result.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\command_received.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\command_result.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\result_submitted.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\scenario_started.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\restore_marker_check.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\zip_restore_result.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\dll_test_result.json",
+                    "dry-run file: %TEMP%\\toughprogress_bas\\toughprogress_client_error.json",
+                    "process termination not attempted (requires verified PID/name/start-time match)"
+                ]
+}
