@@ -1,0 +1,29 @@
+title: Python Creates Partial Archive In A Temporary Directory
+id: 8821c385-df0f-530d-b6c6-1fdb4c1104a4
+status: experimental
+description: Hunting signal for Python writing a partial download in a common temporary directory. No archive basename
+  or hash is required. Does not prove network download or malware; final atomic rename may not yield a ZIP FileCreate
+  event. Draft based on source review only; live telemetry and backend validation pending.
+references:
+- https://github.com/mizguchi/ajou_cortis/blob/6b40fe2f4bcaf5cdefe0c0dac97e4d55b68205f9/cheiron_procedures/zip_download.py
+author: BLUE 1 조가현
+date: '2026-11-09'
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_writer:
+    Image|endswith:
+    - \python.exe
+    - \pythonw.exe
+  selection_location:
+    TargetFilename|contains:
+    - \AppData\Local\Temp\
+    - \Windows\Temp\
+  selection_extension:
+    TargetFilename|endswith: .part
+  condition: selection_writer and selection_location and selection_extension
+falsepositives:
+- Python package downloads and installers
+- Authorized test downloads
+level: low

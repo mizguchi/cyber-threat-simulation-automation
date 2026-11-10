@@ -1,0 +1,27 @@
+title: Executable In A Temporary Directory Loads A Temporary DLL
+id: 2315f231-7ee3-5ace-91ba-3aa68a42d436
+status: experimental
+description: Hunting signal for an executable in a temporary directory loading a DLL from a temporary directory.
+  Independent of runner and DLL basenames. Does not prove DLL search-order hijacking, injection, or maliciousness.
+  Draft based on source review only; live telemetry and backend validation pending.
+references:
+- https://github.com/mizguchi/ajou_cortis/blob/6b40fe2f4bcaf5cdefe0c0dac97e4d55b68205f9/cheiron_procedures_4_7/stage2_safe_simulation.py
+author: BLUE 1 조가현
+date: '2026-11-09'
+logsource:
+  category: image_load
+  product: windows
+detection:
+  selection_process:
+    Image|contains: &id001
+    - \AppData\Local\Temp\
+    - \Windows\Temp\
+  selection_module_location:
+    ImageLoaded|contains: *id001
+  selection_module_type:
+    ImageLoaded|endswith: .dll
+  condition: selection_process and selection_module_location and selection_module_type
+falsepositives:
+- Installers and self-extracting applications
+- Build and test tools loading native libraries
+level: medium

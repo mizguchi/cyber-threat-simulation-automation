@@ -1,0 +1,29 @@
+title: Python Starts An Executable From A Temporary Directory
+id: 49f974b0-f659-54a8-b2e2-4dd867cf0c8a
+status: experimental
+description: Hunting signal for a Python parent starting an executable from a temporary directory. Covers a renamed
+  test DLL runner if it stays in the monitored locations. Does not prove DLL loading or malicious execution. Draft
+  based on source review only; live telemetry and backend validation pending.
+references:
+- https://github.com/mizguchi/ajou_cortis/blob/6b40fe2f4bcaf5cdefe0c0dac97e4d55b68205f9/cheiron_procedures_4_7/stage2_safe_simulation.py
+author: BLUE 1 조가현
+date: '2026-11-09'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+    - \python.exe
+    - \pythonw.exe
+  selection_location:
+    Image|contains:
+    - \AppData\Local\Temp\
+    - \Windows\Temp\
+  selection_extension:
+    Image|endswith: .exe
+  condition: selection_parent and selection_location and selection_extension
+falsepositives:
+- Python installers, updaters and build tools
+- Authorized training DLL runner
+level: medium

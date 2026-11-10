@@ -1,0 +1,29 @@
+title: Python Starts Windows Notepad
+id: 599c6983-2e81-5582-83aa-c2fed99d6b84
+status: experimental
+description: >
+    Detects Python starting Notepad from a system or WindowsApps path.
+    This is a process creation signal, not proof of process hollowing.
+author: BLUE 1 조가현
+date: 2026-11-09
+modified: 2026-11-10
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith:
+            - '\python.exe'
+            - '\pythonw.exe'
+    selection_system:
+        Image|endswith:
+            - '\System32\notepad.exe'
+            - '\SysWOW64\notepad.exe'
+    selection_store:
+        Image|contains: '\WindowsApps\Microsoft.WindowsNotepad_'
+        Image|endswith: '\Notepad\Notepad.exe'
+    condition: selection_parent and (selection_system or selection_store)
+falsepositives:
+    - Python UI automation and tutorials
+    - Authorized BAS process lifecycle simulation
+level: low
