@@ -1,0 +1,14 @@
+# Local environment and runtime artifacts
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+calendar.db
+calendar.db-*
+*.log
+zip-simulation/tests/encryption_demo/
+
+# Procedure execution results
+/cheiron_procedures/infrastructure_check.json
+/cheiron_procedures/phishing_page_display.json
+/cheiron_procedures/zip_download_result.json
