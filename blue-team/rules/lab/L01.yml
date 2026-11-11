@@ -1,0 +1,26 @@
+title: BAS Lab Invocation Infrastructure Check
+id: f03f0dd7-f3d3-52ea-b73b-de0526e472b5
+status: experimental
+description: Lab-only invocation inventory. Script basename and optional action flag identify the current training
+  procedure, not arbitrary attacker variants. Match does not establish success; py.exe and python.exe may both match
+  one logical invocation. --run-all is not covered by individual action selections. Draft based on source review
+  only; live telemetry and backend validation pending.
+references:
+- https://github.com/mizguchi/ajou_cortis/blob/6b40fe2f4bcaf5cdefe0c0dac97e4d55b68205f9/cheiron_procedures/infrastructure_check.py
+author: BLUE 1 조가현
+date: '2026-11-09'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_python:
+    Image|endswith:
+    - \python.exe
+    - \pythonw.exe
+    - \py.exe
+  selection_script:
+    CommandLine|contains: infrastructure_check.py
+  condition: selection_python and selection_script
+falsepositives:
+- Authorized BAS training and development activity
+level: informational
