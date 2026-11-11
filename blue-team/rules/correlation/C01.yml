@@ -1,0 +1,23 @@
+title: Calendar BAS Delivered Command Followed By Accepted Result
+id: e259f66a-7e74-5a29-b8f5-eb444924070a
+status: experimental
+description: Correlates an application-level delivered command and completed non-duplicate
+  result by server, agent and command identifiers. Does not establish malicious activity
+  or the content of the executed command. Draft, not backend or live-log validated.
+references:
+- https://sigmahq.io/sigma-specification/specification/sigma-correlation-rules-specification.html
+author: BLUE 1 조가현
+date: '2026-11-09'
+correlation:
+  type: temporal_ordered
+  rules:
+  - calendar_bas_delivery
+  - calendar_bas_result
+  group-by:
+  - Computer
+  - agent_id
+  - command_id
+  timespan: 5m
+falsepositives:
+- The expected authorized BAS command-result workflow
+level: low

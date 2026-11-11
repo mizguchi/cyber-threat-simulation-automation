@@ -1,0 +1,22 @@
+title: Calendar BAS Registration Event
+id: 0a6a903e-537e-529a-9681-52b9f373a316
+status: experimental
+description: Lab application event derived from existing calendar_api logger key-value output. Requires an explicitly
+  configured collector and decoder. These are custom fields, not Sysmon fields. No claim of real Google Calendar
+  C2 detection. Draft based on source review only; live telemetry and backend validation pending.
+references:
+- https://github.com/mizguchi/ajou_cortis/blob/6b40fe2f4bcaf5cdefe0c0dac97e4d55b68205f9/calendar_api/app.py
+author: BLUE 1 조가현
+date: '2026-11-09'
+logsource:
+  product: calendar_bas
+  service: calendar_api
+detection:
+  selection:
+    event_type: REGISTER
+    status: registered
+  condition: selection
+falsepositives:
+- Authorized BAS training and development activity
+level: informational
+name: calendar_bas_register
