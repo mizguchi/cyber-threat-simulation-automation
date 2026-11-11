@@ -12,3 +12,12 @@ zip-simulation/tests/encryption_demo/
 /cheiron_procedures/infrastructure_check.json
 /cheiron_procedures/phishing_page_display.json
 /cheiron_procedures/zip_download_result.json
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+calendar.db
+calendar.db-*
+zip-simulation/tests/encryption_demo/
