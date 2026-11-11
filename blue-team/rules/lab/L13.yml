@@ -1,0 +1,28 @@
+title: BAS Lab Invocation Safe Command Execution
+id: 6943b74d-cfa8-5b4a-b238-6719ff13d29f
+status: experimental
+description: Lab-only invocation inventory. Script basename and optional action flag identify the current training
+  procedure, not arbitrary attacker variants. Match does not establish success; py.exe and python.exe may both match
+  one logical invocation. --run-all is not covered by individual action selections. Draft based on source review
+  only; live telemetry and backend validation pending.
+references:
+- https://github.com/mizguchi/ajou_cortis/blob/6b40fe2f4bcaf5cdefe0c0dac97e4d55b68205f9/cheiron-procedure_8-/toughprogress_client.py
+author: BLUE 1 조가현
+date: '2026-11-09'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_python:
+    Image|endswith:
+    - \python.exe
+    - \pythonw.exe
+    - \py.exe
+  selection_script:
+    CommandLine|contains: toughprogress_client.py
+  condition: selection_python and selection_script and selection_action
+  selection_action:
+    CommandLine|re: '(?:^|\s)--execute(?:\s|$)'
+falsepositives:
+- Authorized BAS training and development activity
+level: informational
