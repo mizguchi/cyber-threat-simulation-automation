@@ -8,7 +8,7 @@ BASE_DIR = Path(os.environ.get("TEMP", ".")) / "toughprogress_bas"
 STAGE2_DIR = BASE_DIR / "stage2"
 
 SOURCE_ZIP = Path("tests") / "test_package.zip"
-OUTPUT_ZIP = Path("tests") / "integrated_test_package.zip"
+OUTPUT_ZIP = Path("tests") / "출경세관신고목록.zip"
 
 STAGE2_FILES = [
     "plusinject_sim.json",
