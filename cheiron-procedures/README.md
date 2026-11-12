@@ -114,12 +114,21 @@ Executed 7, Succeeded 7, Failed 0, Skipped 0, 소요 2분 37초.
 이번 정리는 실행 파일의 저장소 위치를 runtime으로 모으는 작업이다.
 실제 공통 실행 경로는 유지한다. 새 배치 스크립트 실행 및 CHEIRON 재검증을 구분해 기록한다.
 
-## Bootstrap 및 기존 폴더 정리
+## 정리 이후 경로와 Bootstrap
 
-기존 cheiron_procedures_4_7 및 zip-simulation 중복 실행 파일은
-Bootstrap 제작 코드의 참조 경로를 바꾸고 재빌드·검증한 다음 제거한다.
-이 폴더를 추가했다고 기존 scenario_bootstrap_v0.2.pyz의 내용이 자동 갱신되지는 않는다.
-기존 Bootstrap 패키지는 그대로 두고 팀 담당자와 참조 경로와 재빌드 시점을 맞춘다.
+실행 코드와 테스트 DLL/Runner는 runtime 한 곳에서 관리한다.
+기존 cheiron_procedures_4_7에는 이전 경로 사용자를 위한 배치/Main 연결 파일과 안내만 남겼다.
+CHEIRON Main에 복사할 내용은 반드시 새 main/ 파일을 사용한다.
+zip-simulation의 제작 소스·개발 도구는 유지하고 중복 실행 파일 6개는 제거했다.
+기존 개발 harness와 실행 CMD도 새 runtime 경로를 사용하도록 수정했다.
+
+실행됐던 Bootstrap의 진입점은 scenario-bootstrap/__main__.py에 복구했다.
+재패키징 도구는 새 runtime을 반영하고 manifest를 갱신한다. 상세는 [Bootstrap README](../scenario-bootstrap/README.md)를 참조한다.
+기존 배포 pyz와 CHEIRON 첨부물은 자동 교체되지 않는다. 새 패키지의 통합 재실행 결과는 별도 기록한다.
 
 .env, SQLite 실행 DB, 캐시, 로그, 실행 결과 JSON, 과거 추출 폴더는 커밋하지 않는다.
 설정·manifest JSON과 테스트 소스/필수 실행 파일은 구분해 보관한다.
+
+## 예상 실행 흔적
+
+[담당 Procedure 실행 흔적표](../docs/daseul-procedure-artifacts.md)를 참고한다.

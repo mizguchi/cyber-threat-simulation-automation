@@ -6,6 +6,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 RESULT_DIR = Path(os.environ["TEMP"]) / "toughprogress_bas"
+RUNTIME = BASE.parent / "cheiron-procedures" / "runtime"
 
 def read_json(name):
     return json.loads(
@@ -23,7 +24,7 @@ def main():
         (RESULT_DIR / name).unlink(missing_ok=True)
 
     # 1. 독립적인 테스트 DLL 호출
-    run(str(BASE / "TestDllRunner.exe"))
+    run(str(RUNTIME / "TestDllRunner.exe"))
 
     dll = read_json("dll_test_result.json")
 
@@ -62,7 +63,7 @@ def main():
     assert encrypted_config["safe_mode"] is True
     assert encrypted_config["process_injection"] is False
 
-    print("[OK] Stage2 암호화·복호화 검증") 
+    print("[OK] Stage2 암호화·복호화 검증")
 
     # 2. ZIP 내부 안전한 Stage2 설정 복원
     run(sys.executable, str(BASE / "restore_from_zip_sim.py"))

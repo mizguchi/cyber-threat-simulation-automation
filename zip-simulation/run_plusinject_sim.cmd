@@ -1,13 +1,12 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-python restore_marker_check.py --begin
+set "runtime=%~dp0..\cheiron-procedures\runtime"
+py -3.12 "%runtime%\zip_validate_extract.py"
 if errorlevel 1 exit /b 1
-python run_bas_simulation.py
+py -3.12 "%runtime%\stage2_safe_simulation.py"
 if errorlevel 1 exit /b 1
-python restore_marker_check.py
+py -3.12 "%runtime%\restore_marker_check.py"
 if errorlevel 1 exit /b 1
-python plusinject_sim.py --safe-mode
+py -3.12 "%runtime%\plusinject_sim.py" --safe-mode
 if errorlevel 1 exit /b 1
-echo [SUCCESS] Stage2 and PLUSINJECT lifecycle simulation completed.
 exit /b 0
