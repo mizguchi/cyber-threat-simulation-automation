@@ -1,0 +1,30 @@
+title: BAS Lab Artifact ZIP Validate And Extract
+id: bcfde08f-9ccc-562e-bfcd-1942c4789e1d
+status: experimental
+description: Lab-only artifact inventory for the ZIP Validate And Extract procedure. The marker name is a constant in the
+  module source and does not depend on the script file name or location. A match shows that a Python process wrote
+  the marker, not that the procedure succeeded; it does not prove malicious activity. The rule has no path
+  condition, but the lab Sysmon configuration records FileCreate only under AppData\Local\Temp and Windows\Temp.
+  The names come from the lab ZIP package members that the module extracts.
+references:
+- https://github.com/mizguchi/ajou_cortis/blob/28dd7ba/cheiron_procedures_4_7/zip_validate_extract.py
+author: BLUE 1 조가현
+date: '2026-12-02'
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_writer:
+    Image|endswith:
+    - \python.exe
+    - \pythonw.exe
+  selection_marker:
+    TargetFilename|endswith:
+    - '\stage2\toughprogress_config.json'
+    - '\stage2\plusinject_sim.json'
+    - '\stage2\payload_manifest.json'
+  condition: selection_writer and selection_marker
+falsepositives:
+- Authorized BAS training and development activity
+- Another Python program that writes a marker with the same file name
+level: informational
