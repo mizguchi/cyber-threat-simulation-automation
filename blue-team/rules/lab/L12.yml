@@ -18,11 +18,69 @@ detection:
     - \python.exe
     - \pythonw.exe
     - \py.exe
-  selection_script:
-    CommandLine|re: '^[ \t]*("[^"\r\n]+"|[^\s"]+)[ \t]+((-[bBdEiIOPqRsSuvx]+|-(2|3)(\.[0-9]+)?(-32|-64)?|(-[WX]([ \t]+)?("[^"\r\n]+"|[^\s"]+)|--check-hash-based-pycs[ \t]+(always|default|never)))[ \t]+)*(--[ \t]+)?(?i:("([^"\r\n]*[\\/])?toughprogress_client\.py"|([^\s"]*[\\/])?toughprogress_client\.py))([ \t]|$)'
-  condition: selection_python and selection_script and selection_action
-  selection_action:
-    CommandLine|re: '(?:^|\s)--poll(?:\s|$)'
+  # Read whole Windows argv tokens after the direct script path.
+  selection_invocation:
+    CommandLine|re: |-
+      (?x)
+      ^[\x20\t]*(?:"[^"\r\n]+"|[^\x20\t"\r\n]+)[\x20\t]+
+      (?:
+        (?:
+          -[bBdEiIOPqRsSuvx]+
+          | -[23](?:\.[0-9]+)?(?:-32|-64)?
+          | -[bBdEiIOPqRsSuvx]*[WX]
+            (?:
+              [\x20\t]+""
+              | [\x20\t]*
+                (?: (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])+")
+                    (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])*")*\\?
+                    | \\ )
+            )
+          | --check-hash-based-pycs[\x20\t]+(?:always|default|never)
+        )[\x20\t]+
+      )*
+      (?i:
+        (?: --[\x20\t]+"(?:[^"\r\n]*[\\/])?
+            | "(?:[\\/]|[^"\r\n-][^"\r\n]*[\\/])? ) toughprogress_client\.py"
+        | (?: --[\x20\t]+(?:[^\x20\t"\r\n]*[\\/])?
+              | (?:[\\/]|[^\x20\t"\r\n-][^\x20\t"\r\n]*[\\/])? ) toughprogress_client\.py
+      )
+      (?: [\x20\t]+
+          (?: (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])*")+\\?
+              | \\ )
+      )*
+      [\x20\t]+(?:--poll|"--poll")(?:[\x20\t]|$)
+  # A standalone -- ends option parsing for this client.
+  filter_argument_separator:
+    CommandLine|re: |-
+      (?x)
+      ^[\x20\t]*(?:"[^"\r\n]+"|[^\x20\t"\r\n]+)[\x20\t]+
+      (?:
+        (?:
+          -[bBdEiIOPqRsSuvx]+
+          | -[23](?:\.[0-9]+)?(?:-32|-64)?
+          | -[bBdEiIOPqRsSuvx]*[WX]
+            (?:
+              [\x20\t]+""
+              | [\x20\t]*
+                (?: (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])+")
+                    (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])*")*\\?
+                    | \\ )
+            )
+          | --check-hash-based-pycs[\x20\t]+(?:always|default|never)
+        )[\x20\t]+
+      )*
+      (?i:
+        (?: --[\x20\t]+"(?:[^"\r\n]*[\\/])?
+            | "(?:[\\/]|[^"\r\n-][^"\r\n]*[\\/])? ) toughprogress_client\.py"
+        | (?: --[\x20\t]+(?:[^\x20\t"\r\n]*[\\/])?
+              | (?:[\\/]|[^\x20\t"\r\n-][^\x20\t"\r\n]*[\\/])? ) toughprogress_client\.py
+      )
+      (?: [\x20\t]+
+          (?: (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])*")+\\?
+              | \\ )
+      )*
+      [\x20\t]+(?:--|"--"|"-"-|-"-")(?:[\x20\t]|$)
+  condition: selection_python and selection_invocation and not filter_argument_separator
 falsepositives:
 - Authorized BAS training and development activity
 level: informational

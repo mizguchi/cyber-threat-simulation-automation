@@ -79,4 +79,25 @@ PowerShell에서 register, poll, execute, result 정규식을 비교했다.
 
 L01~L16은 프로세스 생성 이벤트에서 Python이 직접 호출한 스크립트를 확인한다. 파일명이 다른 스크립트의 인자로만 등장하는 경우를 제외하도록 변경했다. 기존 실행 프로세스 조건과 L09·L12·L13·L14의 동작 옵션 조건을 함께 사용한다.
 
-`python scripts/check_lab_invocations.py`로 합성 회귀 검사를 실행할 수 있다(Python 3 및 PyYAML 필요). 첨부된 저장소 스냅샷 ce886e1을 기준으로 252개 사례 중 기대 결과와 일치한 수가 172개에서 252개로 바뀌었다. 이 검사는 매핑된 로그 필드에 룰 조건을 적용한다. 수정 후의 실제 Sysmon EVTX 재검증과 정상 DLL 로드 표본에 대한 H03 평가는 별도로 남아 있다.
+후속 수정은 `-uX utf8`처럼 짧은 옵션이 `-W`·`-X`와 결합된 직접 호출을 포함한다. `-m`·`-c`나 다른 스크립트의 인자로 전달된 파일명은 제외한다. L09·L12·L13·L14는 스크립트 뒤의 Windows 인자 경계를 따라 독립된 동작 옵션을 찾는다. 옵션 전체를 큰따옴표로 감싸도 적중하며, 다른 인자의 값이나 스크립트의 `--` 뒤에 들어간 문자열은 제외한다. [CPython 명령줄 문서](https://docs.python.org/3.14/using/cmdline.html) · [Windows C 런타임의 인자 파싱 규칙](https://learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments?view=msvc-170)
+
+| 합성 명령줄 예시 | 수정 후 기대 결과 |
+|---|---|
+| `python -uX utf8 infrastructure_check.py` | L01 적중 |
+| `python toughprogress_client.py "--register"` | L09 적중 |
+| `python toughprogress_client.py --check --agent-id "sample --register value"` | L09 비적중 |
+| `python -m compileall infrastructure_check.py` | L01 비적중 |
+
+저장소 루트에서 `python blue-team/scripts/check_lab_invocations.py`를 실행한다(Python 3.9 이상 및 PyYAML 필요). 기존 252개 사례와 회귀 사례 24개를 함께 검사한다. Windows CPython 3.12에서 임시 스크립트와 실제 클라이언트의 인자 파서로 `-uX utf8`, 인용된 옵션, 다른 값에 포함된 옵션의 의미를 확인했다.
+
+| 검증 입력 | 수정 전 `0fcaebb` | 수정 후 |
+|---|---:|---:|
+| 합성 사례 276건, Python 검사기 | 252/276 일치, 종료 코드 1 | 276/276 일치, 종료 코드 0 |
+| 동일 합성 이벤트 276건, Chainsaw JSON 입력 | 252/276 일치 | 276/276 일치 |
+| 모의 실행 `sysmon-run1.evtx` | 48건 적중 | 48건 적중 |
+| 정상 작업 `sysmon-normal1.evtx` | 0건 적중 | 0건 적중 |
+| 정상 작업 `sysmon-normal2.evtx` | 0건 적중 | 0건 적중 |
+
+세 EVTX는 Chainsaw 2.18.1과 동봉된 `sigma-event-logs-all.yml`로 수정 전후를 각각 재생했다. 모의 실행의 룰 ID와 이벤트 레코드 ID 조합 48개는 과거 CSV와도 일치했다. 정상 표본 두 개에서도 추가·누락 적중은 0건이었다. 합성 JSON용 매핑은 EVTX 매핑에서 입력 형식만 `json`으로 바꿨다. 역슬래시·따옴표와 `--` 경계 등을 다룬 임시 합성 사례 176건도 수정 후 두 검사에서 모두 기대 결과와 일치했다. [Chainsaw 2.18.1 릴리스](https://github.com/WithSecureOpenSource/chainsaw/releases/tag/v2.18.1)
+
+룰은 원시 명령줄에서 호출 형태를 판정한다. 실행 파일·스크립트 경로·옵션 이름의 부분 인용, 닫히지 않은 따옴표, `argparse`의 옵션 이름 축약, 기존 목록 밖의 런처·인터프리터 옵션은 검증 범위 밖이다. 인자 구문을 더 넓게 지원하려면 수집 후 Windows 방식으로 원시 명령줄을 `argv`로 정규화하고 스크립트와 동작 옵션을 각각 필드로 매핑하는 방식이 적합하다.

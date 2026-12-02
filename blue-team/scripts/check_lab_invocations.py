@@ -1,7 +1,7 @@
 """Offline regression cases for the L rules. Requires PyYAML.
 
-Validates mapped process-creation fields and the conjunction of this rule set's
-selectors. This is a rule-condition check, not an EVTX or Chainsaw replay.
+Validates mapped process-creation fields against this rule set's selector
+conditions. This is a rule-condition check, not an EVTX or Chainsaw replay.
 """
 import re
 from pathlib import Path
@@ -58,12 +58,16 @@ def cases(script, action):
         ("not Python", r"C:\Windows\System32\cmd.exe", f"cmd /c echo {script}{arg}", False),
         ("missing image", None, f"python {script}{arg}", False),
         ("missing command line", python, None, False),
+        ("combined interpreter flags", python, f"python -uX utf8 {script}{arg}", True),
     ]
     if action:
         examples.extend([
             ("no action", py, f"py -3.12 {script}", False),
             ("longer option", py, f"py -3.12 {script} {action}-preview", False),
             ("option after another argument", py, f"py -3.12 {script} --quiet {action}", True),
+            ("quoted action", python, f'python {script} "{action}"', True),
+            ("action inside another value", python,
+             f'python {script} --check --agent-id "sample {action} value"', False),
         ])
     return examples
 
@@ -75,13 +79,17 @@ def main():
         rule = yaml.safe_load((RULES / f"{code}.yml").read_text(encoding="utf-8-sig"))
         assert rule["logsource"] == {"category": "process_creation", "product": "windows"}
         detection = rule["detection"]
-        selectors = detection["condition"].split(" and ")
-        if set(selectors) != set(detection) - {"condition"}:
+        terms = detection["condition"].split(" and ")
+        selectors = {term.removeprefix("not "): not term.startswith("not ") for term in terms}
+        if len(selectors) != len(terms) or set(selectors) != set(detection) - {"condition"}:
             raise ValueError(f"{code}: review fixture for changed condition")
         for case, image, command, expected in cases(stem + ".py", ACTIONS.get(number)):
             event = {"Image": image, "CommandLine": command}
-            actual = all(field_matches(key, value, event) for name in selectors
-                         for key, value in detection[name].items())
+            actual = all(
+                all(field_matches(key, value, event) for key, value in detection[name].items())
+                == required
+                for name, required in selectors.items()
+            )
             total += 1
             passed += actual == expected
             if actual != expected:
