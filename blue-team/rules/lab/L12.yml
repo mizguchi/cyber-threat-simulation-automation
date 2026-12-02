@@ -22,7 +22,7 @@ detection:
   selection_invocation:
     CommandLine|re: |-
       (?x)
-      ^[\x20\t]*(?:"[^"\r\n]+"|[^\x20\t"\r\n]+)[\x20\t]+
+      ^(?:"[^"\r\n]+"|[^\x20\t"\r\n]+)[\x20\t]+
       (?:
         (?:
           -[bBdEiIOPqRsSuvx]+
@@ -49,11 +49,11 @@ detection:
               | \\ )
       )*
       [\x20\t]+(?:--poll|"--poll")(?:[\x20\t]|$)
-  # A standalone -- ends option parsing for this client.
+  # Exclude the action only when it follows a standalone -- (end of options).
   filter_argument_separator:
     CommandLine|re: |-
       (?x)
-      ^[\x20\t]*(?:"[^"\r\n]+"|[^\x20\t"\r\n]+)[\x20\t]+
+      ^(?:"[^"\r\n]+"|[^\x20\t"\r\n]+)[\x20\t]+
       (?:
         (?:
           -[bBdEiIOPqRsSuvx]+
@@ -79,7 +79,12 @@ detection:
           (?: (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])*")+\\?
               | \\ )
       )*
-      [\x20\t]+(?:--|"--"|"-"-|-"-")(?:[\x20\t]|$)
+      [\x20\t]+(?:--|"--"|"-"-|-"-")
+      (?: [\x20\t]+
+          (?: (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])*")+\\?
+              | \\ )
+      )*
+      [\x20\t]+(?:--poll|"--poll")(?:[\x20\t]|$)
   condition: selection_python and selection_invocation and not filter_argument_separator
 falsepositives:
 - Authorized BAS training and development activity

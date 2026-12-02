@@ -2,6 +2,7 @@
 
 Validates mapped process-creation fields against this rule set's selector
 conditions. This is a rule-condition check, not an EVTX or Chainsaw replay.
+Exits with status 1 when any case differs from its expected result.
 """
 import re
 from pathlib import Path
@@ -72,6 +73,67 @@ def cases(script, action):
     return examples
 
 
+def boundary_cases(script, action):
+    # Quoting, backslash and "--" boundaries. Expected values were compared with
+    # Windows CPython 3.12 argv and the client's argparse option scan.
+    python = r"C:\Python\python.exe"
+    arg = " " + action if action else ""
+    commands = [
+        ("attached X value", f"-uXutf8 {script}{arg}", True),
+        ("attached W value", f"-uWignore {script}{arg}", True),
+        ("separate W value", f"-uW ignore {script}{arg}", True),
+        ("W filter value", f"-W error::DeprecationWarning {script}{arg}", True),
+        ("X key=value", f"-X frozen_modules=off {script}{arg}", True),
+        ("repeated short flags", f"-E -s -B -OO {script}{arg}", True),
+        ("hash-based pycs value", f"--check-hash-based-pycs never {script}{arg}", True),
+        ("interactive after script", f"-i {script}{arg}", True),
+        ("relative directory", f"lab/{script}{arg}", True),
+        ("quoted directory with space", f'"BAS lab/{script}"{arg}', True),
+        ("dash-leading path after interpreter --", f"-- -scratch/{script}{arg}", True),
+        ("escaped quote before direct script", rf'-uX "sample=foo\" with spaces" {script}{arg}', True),
+        ("mixed quoting in interpreter value", rf'-uXsample="foo bar" {script}{arg}', True),
+        ("attached module mode", f"-um./{script}{arg}", False),
+        ("attached code mode", f"-uc./{script}{arg}", False),
+        ("module mode after flags", f"-um compileall {script}{arg}", False),
+        ("runpy module", f"-m runpy {script}{arg}", False),
+        ("code mode payload", f'-c "import runpy" {script}{arg}', False),
+        ("escaped quote inside interpreter value", rf'-uX "sample=foo\" {script} hidden" ', False),
+        ("name inside X value", f'-X "a={script}" copy_file.py{arg}', False),
+        ("pyw suffix", f"{script}w{arg}", False),
+        ("versioned basename", f"{script[:-3]}_v2.py{arg}", False),
+    ]
+    examples = [(name, python, f"python {args}", expected) for name, args, expected in commands]
+    examples += [
+        ("tab separator", python, f"python\t{script}{arg}", True),
+        # The CRT reads an empty argv[0], so "python" becomes the script.
+        ("leading space", python, f" python {script}{arg}", False),
+    ]
+    if action:
+        commands = [
+            ("action after -- is data", f"{script} -- {action}", False),
+            ('action after quoted "--" is data', f'{script} "--" {action}', False),
+            ("-- inside a value", f'{script} --agent-id "inside -- here" {action}', True),
+            ("odd backslash keeps quote literal", rf'{script} --check --agent-id "sample\" {action} value"', False),
+            ("even backslashes close value", rf'{script} --agent-id "sample\\" {action}', True),
+            ("adjacent quotes inside value", rf'{script} --check --agent-id "sample"" {action} value"', False),
+            ("quote opened inside value", f'{script} --check --agent-id=sample" {action} value"', False),
+            ("empty value before action", f'{script} --agent-id "" {action}', True),
+            ("trailing -- after action", f"{script} {action} --", True),
+            ("-- and data after action", f"{script} {action} -- extra", True),
+            ('quoted "--" after action', f'{script} {action} "--"', True),
+            ("action after option value", f"{script} --timeout 5 {action}", True),
+            ("action before other options", f"{script} {action} --timeout 5", True),
+            ("action after interpreter options", f"-uX utf8 {script} {action}", True),
+            ("quoted script and action", f'"{script}" "{action}"', True),
+            ("action as attached value", f"{script} --check --agent-id={action}", False),
+            ("action with attached value", f"{script} {action}=1", False),
+            ("upper-case action", f"{script} {action.upper()}", False),
+            ("action before script", f"{action} {script}", False),
+        ]
+        examples += [(name, python, f"python {args}", expected) for name, args, expected in commands]
+    return examples
+
+
 def main():
     passed = total = 0
     for number, stem in enumerate(SCRIPTS, start=1):
@@ -83,7 +145,10 @@ def main():
         selectors = {term.removeprefix("not "): not term.startswith("not ") for term in terms}
         if len(selectors) != len(terms) or set(selectors) != set(detection) - {"condition"}:
             raise ValueError(f"{code}: review fixture for changed condition")
-        for case, image, command, expected in cases(stem + ".py", ACTIONS.get(number)):
+        for case, image, command, expected in (
+            cases(stem + ".py", ACTIONS.get(number))
+            + boundary_cases(stem + ".py", ACTIONS.get(number))
+        ):
             event = {"Image": image, "CommandLine": command}
             actual = all(
                 all(field_matches(key, value, event) for key, value in detection[name].items())
