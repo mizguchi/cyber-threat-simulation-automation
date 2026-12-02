@@ -19,7 +19,31 @@ detection:
     - \pythonw.exe
     - \py.exe
   selection_script:
-    CommandLine|contains: host_information_discovery.py
+    CommandLine|re: |-
+      (?x)
+      ^(?:"[^"\r\n]+"|[^\x20\t"\r\n]+)[\x20\t]+
+      (?:
+        (?:
+          -[bBdEiIOPqRsSuvx]+
+          | -[23](?:\.[0-9]+)?(?:-32|-64)?
+          | -[bBdEiIOPqRsSuvx]*[WX]
+            (?:
+              [\x20\t]+""
+              | [\x20\t]*
+                (?: (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])+")
+                    (?:[^\x20\t"\\\r\n]|\\[^\x20\t\r\n]|"(?:[^"\\\r\n]|\\[^\r\n])*")*\\?
+                    | \\ )
+            )
+          | --check-hash-based-pycs[\x20\t]+(?:always|default|never)
+        )[\x20\t]+
+      )*
+      (?i:
+        (?: --[\x20\t]+"(?:[^"\r\n]*[\\/])?
+            | "(?:[\\/]|[^"\r\n-][^"\r\n]*[\\/])? ) host_information_discovery\.py"
+        | (?: --[\x20\t]+(?:[^\x20\t"\r\n]*[\\/])?
+              | (?:[\\/]|[^\x20\t"\r\n-][^\x20\t"\r\n]*[\\/])? ) host_information_discovery\.py
+      )
+      (?:[\x20\t]|$)
   condition: selection_python and selection_script
 falsepositives:
 - Authorized BAS training and development activity
