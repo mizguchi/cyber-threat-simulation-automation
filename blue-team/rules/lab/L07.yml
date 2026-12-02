@@ -19,7 +19,7 @@ detection:
     - \pythonw.exe
     - \py.exe
   selection_script:
-    CommandLine|contains: plusinject_sim.py
+    CommandLine|re: '^[ \t]*("[^"\r\n]+"|[^\s"]+)[ \t]+((-[bBdEiIOPqRsSuvx]+|-(2|3)(\.[0-9]+)?(-32|-64)?|(-[WX]([ \t]+)?("[^"\r\n]+"|[^\s"]+)|--check-hash-based-pycs[ \t]+(always|default|never)))[ \t]+)*(--[ \t]+)?(?i:("([^"\r\n]*[\\/])?plusinject_sim\.py"|([^\s"]*[\\/])?plusinject_sim\.py))([ \t]|$)'
   condition: selection_python and selection_script
 falsepositives:
 - Authorized BAS training and development activity
