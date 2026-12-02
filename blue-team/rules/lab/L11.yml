@@ -2,13 +2,15 @@ title: BAS Lab Invocation Calendar Operator Display
 id: b54ac70e-01ec-56b0-8790-db3516684005
 status: experimental
 description: Lab-only invocation inventory. Script basename and optional action flag identify the current training
-  procedure, not arbitrary attacker variants. Match does not establish success; py.exe and python.exe may both match
+  procedure, not arbitrary attacker variants. A renamed or moved interpreter matches only through its PE OriginalFileName
+  (python.exe, pythonw.exe or py.exe). Match does not establish success; py.exe and python.exe may both match
   one logical invocation. --run-all is not covered by individual action selections. Draft based on source review
   only; live telemetry and backend validation pending.
 references:
 - https://github.com/mizguchi/ajou_cortis/blob/6b40fe2f4bcaf5cdefe0c0dac97e4d55b68205f9/cheiron-procedure_8-/calendar_operator_display.py
 author: BLUE 1 조가현
 date: '2026-11-09'
+modified: '2026-12-02'
 logsource:
   category: process_creation
   product: windows
@@ -18,6 +20,12 @@ detection:
     - \python.exe
     - \pythonw.exe
     - \py.exe
+  # PE version metadata keeps the interpreter identity when its file is renamed or moved.
+  selection_python_pe:
+    OriginalFileName:
+    - python.exe
+    - pythonw.exe
+    - py.exe
   selection_script:
     CommandLine|re: |-
       (?x)
@@ -44,7 +52,7 @@ detection:
               | (?:[\\/]|[^\x20\t"\r\n-][^\x20\t"\r\n]*[\\/])? ) calendar_operator_display\.py
       )
       (?:[\x20\t]|$)
-  condition: selection_python and selection_script
+  condition: (selection_python or selection_python_pe) and selection_script
 falsepositives:
 - Authorized BAS training and development activity
 level: informational

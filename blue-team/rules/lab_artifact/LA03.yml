@@ -1,0 +1,29 @@
+title: BAS Lab Artifact ZIP Download
+id: eb6671de-ba73-51fa-817b-206dd6e431f8
+status: experimental
+description: Lab-only artifact inventory for the ZIP Download procedure. The marker name is a constant in the module source
+  and does not depend on the script file name or location. A match shows that a Python process wrote the marker,
+  not that the procedure succeeded; it does not prove malicious activity. The rule has no path condition, but the
+  lab Sysmon configuration records FileCreate only under AppData\Local\Temp and Windows\Temp.
+references:
+- https://github.com/mizguchi/ajou_cortis/blob/28dd7ba/cheiron_procedures/zip_download.py
+author: BLUE 1 조가현
+date: '2026-12-02'
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_writer:
+    Image|endswith:
+    - \python.exe
+    - \pythonw.exe
+  selection_marker:
+    TargetFilename|endswith:
+    - '\zip_download_result.json'
+  selection_partial:
+    TargetFilename|re: '(?i)\\zip_download_[^\\]*\.part$'
+  condition: selection_writer and (selection_marker or selection_partial)
+falsepositives:
+- Authorized BAS training and development activity
+- Another Python program that writes a marker with the same file name
+level: informational

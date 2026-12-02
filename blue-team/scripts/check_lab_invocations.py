@@ -24,11 +24,14 @@ ACTIONS = {9: "--register", 12: "--poll", 13: "--execute", 14: "--result"}
 
 
 def field_matches(key, values, event):
-    field, operator = key.split("|")
+    field, _, operator = key.partition("|")
     value = event.get(field)
     if not isinstance(value, str):
         return False
     alternatives = values if isinstance(values, list) else [values]
+    if operator == "":
+        # Sigma's plain field match: whole value, case-insensitive.
+        return any(value.casefold() == item.casefold() for item in alternatives)
     if operator == "endswith":
         return any(value.casefold().endswith(item.casefold()) for item in alternatives)
     if operator == "contains":
@@ -134,6 +137,26 @@ def boundary_cases(script, action):
     return examples
 
 
+def selection_matches(selection, event):
+    return all(field_matches(key, value, event) for key, value in selection.items())
+
+
+def condition_matches(detection, event):
+    """Evaluate 'a and not b' terms; a term may be a parenthesised 'x or y' group."""
+    result = True
+    for term in detection["condition"].split(" and "):
+        negate = term.startswith("not ")
+        names = term.removeprefix("not ").strip("()").split(" or ")
+        value = any(selection_matches(detection[name], event) for name in names)
+        result = result and (value != negate)
+    return result
+
+
+def condition_names(condition):
+    terms = condition.split(" and ")
+    return [name for term in terms for name in term.removeprefix("not ").strip("()").split(" or ")]
+
+
 def main():
     passed = total = 0
     for number, stem in enumerate(SCRIPTS, start=1):
@@ -141,20 +164,15 @@ def main():
         rule = yaml.safe_load((RULES / f"{code}.yml").read_text(encoding="utf-8-sig"))
         assert rule["logsource"] == {"category": "process_creation", "product": "windows"}
         detection = rule["detection"]
-        terms = detection["condition"].split(" and ")
-        selectors = {term.removeprefix("not "): not term.startswith("not ") for term in terms}
-        if len(selectors) != len(terms) or set(selectors) != set(detection) - {"condition"}:
+        names = condition_names(detection["condition"])
+        if len(set(names)) != len(names) or set(names) != set(detection) - {"condition"}:
             raise ValueError(f"{code}: review fixture for changed condition")
         for case, image, command, expected in (
             cases(stem + ".py", ACTIONS.get(number))
             + boundary_cases(stem + ".py", ACTIONS.get(number))
         ):
             event = {"Image": image, "CommandLine": command}
-            actual = all(
-                all(field_matches(key, value, event) for key, value in detection[name].items())
-                == required
-                for name, required in selectors.items()
-            )
+            actual = condition_matches(detection, event)
             total += 1
             passed += actual == expected
             if actual != expected:
