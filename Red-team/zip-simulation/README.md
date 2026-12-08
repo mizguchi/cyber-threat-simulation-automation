@@ -40,7 +40,7 @@ Windows, Python 3 및 독립 Runner용 .NET 실행 환경을 사용한다.
 이미지 생성과 독립 암호화 실험에는 각각 Pillow와 cryptography가 필요하다.
 
 ```cmd
-cd /d "C:\Users\daseu\daseu\Desktop\ajou_cortis\zip-simulation"
+cd /d "C:\Users\daseu\daseu\Desktop\ajou_cortis\Red-team\zip-simulation"
 py -3.12 -m pip install Pillow cryptography
 ```
 

@@ -1,4 +1,6 @@
 # Local environment and runtime artifacts
+# ZIP development experiments after Red-team folder migration
+/Red-team/zip-simulation/tests/encryption_demo/
 .env
 .venv/
 __pycache__/

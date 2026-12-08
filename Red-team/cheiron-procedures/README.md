@@ -38,7 +38,7 @@ Windows, Python 3.12, Python Launcher(py), 테스트 Runner에 필요한 .NET �
 
 ```cmd
 py -3.12 --version
-cheiron-procedures\deploy_4_7.cmd
+Red-team\cheiron-procedures\deploy_4_7.cmd
 ```
 
 deploy_4_7.cmd는 runtime의 6개 파일을 `%TEMP%\toughprogress_bas\`에 복사한다.
@@ -111,6 +111,8 @@ Executed 7, Succeeded 7, Failed 0, Skipped 0, 소요 2분 37초.
 전체 Procedure 23개 성공, 실패 0개 결과를 확인했다.
 이 관측 결과가 이번 저장소 재배치 후의 재검증을 대신하지는 않는다.
 
+현재 저장소 위치는 `Red-team/cheiron-procedures/runtime/`이다.
+배치 스크립트는 자신의 위치를 기준으로 파일을 찾으므로 폴더 이동 후에도 같은 TEMP 경로에 배치한다.
 이번 정리는 실행 파일의 저장소 위치를 runtime으로 모으는 작업이다.
 실제 공통 실행 경로는 유지한다. 새 배치 스크립트 실행 및 CHEIRON 재검증을 구분해 기록한다.
 
