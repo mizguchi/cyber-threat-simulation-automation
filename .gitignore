@@ -1,23 +1,50 @@
-# Local environment and runtime artifacts
+# Local environment, caches, and logs
 .env
 .venv/
 __pycache__/
+*.py[cod]
 .pytest_cache/
 calendar.db
 calendar.db-*
 *.log
-zip-simulation/tests/encryption_demo/
+*.log.*
 
-# Procedure execution results
-/cheiron_procedures/infrastructure_check.json
-/cheiron_procedures/phishing_page_display.json
-/cheiron_procedures/zip_download_result.json
+# Generated extraction directories
+extracted/
+extracted_previous*/
+**/zip-simulation/tests/encryption_demo/
 
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-.env
-calendar.db
-calendar.db-*
-zip-simulation/tests/encryption_demo/
+# Generated procedure results
+infrastructure_check.json
+phishing_page_display.json
+zip_download_result.json
+zip_extract_result.json
+zip_restore_result.json
+zip_validation_result.json
+integrated_zip_validation_result.json
+stage2_validation_result.json
+restore_simulation_result.json
+dll_loaded.json
+dll_test_result.json
+payload_restored.json
+restore_marker_check.json
+stage2_config_restored.json
+process_hollowing_completed.json
+plusinject_sim.json
+host_info.json
+register_result.json
+command_seed_result.json
+calendar_operator_display.json
+command_received.json
+command_result.json
+result_submitted.json
+toughprogress_ready.json
+toughprogress_client_check.json
+toughprogress_client_error.json
+scenario_started.json
+scenario_result.json
+cleanup_result.json
+
+# Checked-in documentation examples
+!**/examples/scenario_result.json
+!**/examples/cleanup_result.json
